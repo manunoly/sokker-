@@ -108,6 +108,23 @@ function expectChanges(passing: string | null, defending: string | null): void {
     }
 }
 
+it.each(['/player/7', '/player/7?from=training'])('binds the new app profile and highlights changes on %s', async path => {
+    history.replaceState({}, '', path);
+    document.body.innerHTML = betaSkillValues
+        .replace('@container/player', '[container-name:player_player-profile]')
+        .replace('Synthetic Player', '<h2><span>Synthetic</span> <span>Player</span></h2>');
+    const context = resolvePageContext(new URL(path, 'https://app.sokker.org'))!;
+    await processBetaPlayers(context);
+    await processBetaPlayers(context);
+
+    const pins = document.querySelectorAll<HTMLButtonElement>('[data-sokkerpp-owned="pin"]');
+    expect(pins).toHaveLength(1);
+    expect(pins[0]).toBe(document.querySelector('h2')!.parentElement!.nextElementSibling);
+    pins[0].click();
+    expect(showHistoryTooltip).toHaveBeenLastCalledWith(0, 0, 7, pins[0], { pinned: true });
+    expectChanges('up', null);
+});
+
 it.each(['beta-progress', 'legacy-progress'] as const)('opens progress history and skill cards, preserves native clicks and rejects reused identities: %s', async layout => {
     const render = mount(layout);
     await render(); await render();

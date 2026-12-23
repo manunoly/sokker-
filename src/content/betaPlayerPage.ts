@@ -108,7 +108,10 @@ export function scanBetaPlayers(context: PageContext, root: Document): PlayerAnc
         });
     }
     if (progress) return [...found.values()];
-    root.querySelectorAll<HTMLElement>('[class~="@container/player"]').forEach(card => {
+    const cardSelector = context.kind === 'player'
+        ? '[class~="@container/player"], [class~="[container-name:player_player-profile]"]'
+        : '[class~="@container/player"]';
+    root.querySelectorAll<HTMLElement>(cardSelector).forEach(card => {
         if (!visible(card)) return;
         const area = card.querySelector<HTMLElement>('[class~="[grid-area:name]"]');
         if (!area) return;
